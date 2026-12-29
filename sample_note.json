@@ -1,0 +1,93 @@
+{
+  "title": "K-nearest neighbours (KNN)",
+  "subject": "Machine Learning",
+  "style": "Exam focused",
+  "level": "Beginner",
+  "source_pages": [
+    "K-nearest neighbours (KNN) is a supervised learning method. It can be used for classification and regression. KNN stores the training data and does no training work before a prediction is needed, so it is called a lazy learner. To classify a new point, KNN finds the k training points closest to it and picks the class that appears most often among them. For regression, it returns the average value of the k neighbours.",
+    "Closeness is usually measured with Euclidean distance. For two points p and q with n features: d(p, q) = sqrt((p1 - q1)^2 + (p2 - q2)^2 + ... + (pn - qn)^2). Features with large ranges dominate this distance. For example, income in rupees would outweigh age in years. Features should therefore be scaled before using KNN.",
+    "The value of k affects the result. A small k, such as 1, is sensitive to noise and can overfit. A very large k smooths over real patterns and can underfit. With two classes, an odd k avoids tied votes. A good k can be chosen with cross-validation, which is explained in the next chapter. Prediction is slow on large datasets, because a new point is compared with every stored point."
+  ],
+  "content": {
+    "summary": "KNN is a supervised method that predicts from the k closest training points. It takes a majority vote for classification and an average for regression. The result depends on the distance measure, on scaling the features and on the value of k.",
+    "key_points": [
+      "KNN works for both classification and regression.",
+      "It is a lazy learner: it stores the training data and does its work at prediction time.",
+      "Euclidean distance is the usual way to measure closeness.",
+      "Scale the features first, or those with large ranges will dominate.",
+      "A small k can overfit and a very large k can underfit.",
+      "Prediction is slow on large datasets."
+    ],
+    "sections": [
+      {
+        "heading": "How KNN makes a prediction",
+        "explanation": "KNN keeps all the training data. When a new point arrives, it finds the k training points closest to it.\nFor classification, it picks the class that appears most often among those k neighbours. For regression, it returns the average of their values.",
+        "pages": [1]
+      },
+      {
+        "heading": "Distance and feature scaling",
+        "explanation": "Closeness is usually Euclidean distance, which adds up the squared difference in every feature. A feature with a large range therefore has more influence. Income in rupees would outweigh age in years, even if age matters more. Scaling the features before using KNN prevents this.",
+        "pages": [2]
+      },
+      {
+        "heading": "Choosing k",
+        "explanation": "With a small k, such as 1, a single noisy point can change the answer, so the model can overfit. With a very large k, real patterns are smoothed away and the model can underfit. With two classes, an odd k avoids tied votes. A good value can be found with cross-validation.",
+        "pages": [3]
+      },
+      {
+        "heading": "Main weakness",
+        "explanation": "KNN does no training work in advance, so the cost comes later. Each new point is compared with every stored point, which makes prediction slow on large datasets.",
+        "pages": [1, 3]
+      }
+    ],
+    "definitions": [
+      {"term": "Lazy learner", "meaning": "A method that stores the training data and does no training work before a prediction is needed."},
+      {"term": "k", "meaning": "The number of nearest training points used to make a prediction."},
+      {"term": "Euclidean distance", "meaning": "The square root of the sum of the squared differences between two points."}
+    ],
+    "formulas_or_code": [
+      {"title": "Euclidean distance between points p and q", "content": "d(p, q) = sqrt((p1 - q1)^2 + (p2 - q2)^2 + ... + (pn - qn)^2)"}
+    ],
+    "exam_questions": [
+      {"question": "Why is KNN called a lazy learner?", "answer": "It only stores the training data and does no training work in advance. All the work happens when a prediction is needed."},
+      {"question": "Why should features be scaled before using KNN?", "answer": "KNN depends on distance, and features with large ranges dominate it. For example, income in rupees would outweigh age in years. Scaling lets each feature contribute fairly."},
+      {"question": "Explain how the value of k affects KNN.", "answer": "A small k is sensitive to noise and can overfit. A very large k smooths over real patterns and can underfit. A good k can be chosen with cross-validation."}
+    ],
+    "mcqs": [
+      {
+        "question": "How does KNN classify a new point?",
+        "options": ["By averaging all the training points", "By the most common class among its k nearest points", "By the class of the farthest point", "By choosing a class at random"],
+        "correct_index": 1,
+        "reason": "KNN finds the k closest training points and picks the class that appears most often among them (page 1)."
+      },
+      {
+        "question": "What does KNN return for a regression problem?",
+        "options": ["The largest neighbour value", "The value of k", "The number of features", "The average value of the k neighbours"],
+        "correct_index": 3,
+        "reason": "For regression, KNN averages the values of the k nearest neighbours (page 1)."
+      },
+      {
+        "question": "What can happen if the features are not scaled?",
+        "options": ["Features with large ranges dominate the distance", "KNN stops storing the data", "Every distance becomes zero", "k must be an even number"],
+        "correct_index": 0,
+        "reason": "Large ranges add more to Euclidean distance, as income does compared with age (page 2)."
+      },
+      {
+        "question": "What is the main risk of using k = 1?",
+        "options": ["Tied votes", "Underfitting", "Sensitivity to noise", "Slower training"],
+        "correct_index": 2,
+        "reason": "One noisy neighbour decides the answer, so the model can overfit (page 3)."
+      },
+      {
+        "question": "Why is an odd k useful when there are two classes?",
+        "options": ["It makes prediction faster", "It avoids tied votes", "It removes the need for scaling", "It stores less data"],
+        "correct_index": 1,
+        "reason": "An odd number of votes cannot split equally between two classes (page 3)."
+      }
+    ],
+    "missing_or_unclear": [
+      "Cross-validation is mentioned, but the material leaves its explanation to the next chapter.",
+      "The material says features should be scaled, but does not say how."
+    ]
+  }
+}

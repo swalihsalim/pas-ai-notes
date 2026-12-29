@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }}{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='copy.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>{{ note.title }}</h1>
+{% include "_note_body.html" %}
+
+<section class="manage" aria-labelledby="export-heading">
+  <h2 id="export-heading">Export</h2>
+  <div class="actions">
+    <button type="button" id="copy" hidden>Copy as Markdown</button>
+    <a href="{{ url_for('print_note', note_id=note.id) }}">Print or save as PDF</a>
+    <span id="copy-status" role="status"></span>
+  </div>
+  <details id="markdown-box">
+    <summary>Show the Markdown</summary>
+    <label for="markdown">Markdown text</label>
+    <textarea id="markdown" class="code" readonly>
+{{ markdown }}</textarea>
+  </details>
+</section>
+
+<section class="manage" aria-labelledby="manage-heading">
+  <h2 id="manage-heading">Manage this note</h2>
+  <details>
+    <summary>Rename</summary>
+    <form method="post" action="{{ url_for('rename_note', note_id=note.id) }}" class="stacked">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="title">New title</label>
+      <input id="title" name="title" value="{{ note.title }}" maxlength="200" required>
+      <button>Save title</button>
+    </form>
+  </details>
+  <details>
+    <summary>Delete</summary>
+    <form method="post" action="{{ url_for('delete_note', note_id=note.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>This deletes the note for good. You can't undo it.</p>
+      <button class="danger">Delete this note</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Exam-ready notes from your study material{% endblock %}
+{% block head %}<meta name="description" content="PAS-AI Notes turns study text or a PDF into a summary, key points, definitions, exam questions and a quiz.">{% endblock %}
+{% block content %}
+<h1>Turn study material into <mark>exam-ready</mark> notes</h1>
+<p class="lead">Paste your text or upload a PDF. PAS-AI Notes writes a summary, key points, clear explanations, definitions, likely exam questions and a five-question quiz.</p>
+<div class="actions">
+  {% if g.user %}
+  <a class="button" href="{{ url_for('new_note') }}">Make a note</a>
+  <a class="button outline" href="{{ url_for('notes') }}">Open my notes</a>
+  {% else %}
+  <a class="button" href="#sample">See a sample note</a>
+  <a class="button outline" href="{{ quiz_url }}">Try the sample quiz</a>
+  {% endif %}
+</div>
+
+<section class="home-part">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3><span class="bubble" aria-hidden="true">1</span> Add your material</h3><p>Paste text or choose one PDF, then pick a note style and level.</p></li>
+    <li><h3><span class="bubble" aria-hidden="true">2</span> The AI writes, the app checks</h3><p>An incomplete note, or one that cites a page your PDF doesn't have, is never saved.</p></li>
+    <li><h3><span class="bubble" aria-hidden="true">3</span> Revise and test yourself</h3><p>Read the note, take the quiz, then print it or copy it as Markdown.</p></li>
+  </ol>
+</section>
+
+<section class="home-part">
+  <h2>Good to know</h2>
+  <ul>
+    <li>The AI is told to use only your material, but it can still make mistakes. Always check your textbook.</li>
+    <li>It reads text only. Diagrams, pictures and scanned pages are not read.</li>
+    <li>This is a student portfolio project. Accounts are for the owner and examiners, so there is no sign-up.</li>
+  </ul>
+</section>
+
+<section class="home-part" id="sample">
+  <h2>Sample note: {{ note.title }}</h2>
+  <p>This sample was prepared in advance to show what a finished note looks like. It did not come from the app's own AI service. Compare it with the three short pages it is based on.</p>
+  <details class="source">
+    <summary>Read the study material</summary>
+    {% for page in note.source_pages %}
+    <h3>Page {{ loop.index }}</h3>
+    <p>{{ page }}</p>
+    {% endfor %}
+  </details>
+  {% include "_note_body.html" %}
+</section>
+{% endblock %}

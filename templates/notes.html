@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My notes{% endblock %}
+{% block content %}
+<div class="page-top">
+  <h1>My notes</h1>
+  <a class="button" href="{{ url_for('new_note') }}">Make a note</a>
+</div>
+{% if notes or search %}
+<form class="search" role="search">
+  <label for="q">Search by title or subject</label>
+  <input id="q" name="q" type="search" value="{{ search }}" maxlength="200">
+  <button>Search</button>
+</form>
+{% endif %}
+{% if notes %}
+{% if search %}<p class="hint">{{ notes | length }} found for “{{ search }}”. <a href="{{ url_for('notes') }}">Show all notes</a></p>{% endif %}
+{# Notes with the same subject get the same colour. #}
+{% set subjects = notes | map(attribute="subject") | unique(case_sensitive=true) | list %}
+<ul class="note-list">
+  {% for note in notes %}
+  <li class="pen-{{ subjects.index(note.subject) % 5 }}">
+    <span class="tab">{{ note.subject }}</span>
+    <div class="card">
+      <a href="{{ url_for('show_note', note_id=note.id) }}">{{ note.title }}</a>
+      <span>Made on {{ note.created_at.strftime("%d %b %Y") }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% elif search %}
+<div class="empty">
+  <h2>No notes match “{{ search }}”</h2>
+  <p>Try a shorter word, or <a href="{{ url_for('notes') }}">show all notes</a>.</p>
+</div>
+{% else %}
+<div class="empty">
+  <h2>No notes yet</h2>
+  <p>Paste some study material to make your first one.</p>
+</div>
+{% endif %}
+{% endblock %}

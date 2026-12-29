@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Make a note{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='generate.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>Make a note</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="stacked" id="note-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="pair">
+    <div>
+      <label for="title">Title</label>
+      <input id="title" name="title" value="{{ form.title }}" maxlength="200" required>
+    </div>
+    <div>
+      <label for="subject">Subject</label>
+      <input id="subject" name="subject" value="{{ form.subject }}" maxlength="100" required>
+    </div>
+    <div>
+      <label for="style">Note style</label>
+      <select id="style" name="style">
+        {% for name in styles %}<option {{ 'selected' if name == form.style }}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="level">Level</label>
+      <select id="level" name="level">
+        {% for name in levels %}<option {{ 'selected' if name == form.level }}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <h2>Study material</h2>
+  <p>Paste text or choose a PDF.</p>
+  <label for="text">Text</label>
+  {# The empty line after <textarea> is ignored by browsers and protects a real first line break. #}
+  <textarea id="text" name="text" aria-describedby="text-hint" data-max="{{ max_chars }}">
+{{ form.text }}</textarea>
+  <p class="hint" id="text-hint">Up to {{ "{:,}".format(max_chars) }} characters. <span id="count"></span></p>
+  <label for="pdf">PDF file</label>
+  <input id="pdf" name="pdf" type="file" accept="application/pdf,.pdf"
+         aria-describedby="pdf-hint" data-max="{{ max_bytes }}">
+  <p class="hint" id="pdf-hint">One PDF, up to 4 MB and {{ max_pages }} pages. Only its text is read: diagrams, pictures and scanned pages are not. The file itself is not saved.</p>
+  <p class="privacy">Your material is sent to the AI service at <strong>{{ service }}</strong>. Free AI services may keep it and use it to improve their models, so don't use private or confidential content.</p>
+  <p class="hint">{{ left }} of {{ limit }} notes left today. A failed try also counts.</p>
+  <button id="generate">Make my note</button>
+  <p class="progress" id="progress" role="status" hidden></p>
+</form>
+{% endblock %}

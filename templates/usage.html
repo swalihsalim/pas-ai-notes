@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Usage{% endblock %}
+{% block content %}
+<h1>Usage</h1>
+<div class="table-box" tabindex="0" role="region" aria-label="Today">
+  <table>
+    <caption>Today</caption>
+    <thead><tr><th scope="col">Account</th><th scope="col" class="number">Used</th><th scope="col" class="number">Limit</th></tr></thead>
+    <tbody>
+      {% for name, used, limit in today %}
+      <tr><td>{{ name }}</td><td class="number">{{ used }}</td><td class="number">{{ limit }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="hint">Days and times are in UTC. A failed try also counts.</p>
+
+{% if recent %}
+<h2>My totals</h2>
+<p>{{ totals.tries }} tries, {{ totals.saved }} saved as notes. {{ "{:,}".format(totals.input) }} tokens sent and {{ "{:,}".format(totals.output) }} received. Average time: {{ "%.1f" | format(totals.seconds) }} seconds.</p>
+<div class="table-box" tabindex="0" role="region" aria-label="My last 50 tries">
+  <table>
+    <caption>My last 50 tries</caption>
+    <thead><tr>
+      <th scope="col">Time</th><th scope="col">Result</th><th scope="col" class="number">Seconds</th>
+      <th scope="col" class="number">Tokens sent</th><th scope="col" class="number">Tokens received</th>
+      <th scope="col" class="number">Of these, reasoning</th><th scope="col">Model</th><th scope="col">Service</th>
+    </tr></thead>
+    <tbody>
+      {% for row in recent %}
+      <tr>
+        <td>{{ row.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td>{{ "Saved" if row.status == "ok" else "Failed: " ~ row.status.replace("_", " ") }}</td>
+        <td class="number">{{ "%.1f" | format(row.seconds) }}</td>
+        <td class="number">{{ "{:,}".format(row.input_tokens) }}</td>
+        <td class="number">{{ "{:,}".format(row.output_tokens) }}</td>
+        <td class="number">{{ "{:,}".format(row.reasoning_tokens) }}</td>
+        <td>{{ row.model }}</td><td>{{ row.service }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty"><h2>Nothing to show yet</h2><p>Your first note will add a line here.</p></div>
+{% endif %}
+{% endblock %}

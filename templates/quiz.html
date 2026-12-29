@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set score = results | selectattr("correct") | list | length if results else 0 %}
+{% block title %}{% if results %}You scored {{ score }} out of {{ mcqs | length }}{% else %}Quiz{% endif %}: {{ title }}{% endblock %}
+{% block content %}
+{% if results %}
+<h1>Quiz results: {{ title }}</h1>
+<p class="score">You scored {{ score }} out of {{ mcqs | length }}.</p>
+<p class="check">AI-generated. Check against your textbook.</p>
+{% for mcq in mcqs %}
+{% set result = results[loop.index0] %}
+<section class="question">
+  <h2>{{ loop.index }}. {{ mcq.question }}</h2>
+  {% if result.correct %}
+  <p class="right">Correct</p>
+  {% elif result.chosen is none %}
+  <p class="wrong">Not answered</p>
+  {% else %}
+  <p class="wrong">Wrong</p>
+  <p>Your answer: {{ "ABCD"[result.chosen] }}. {{ mcq.options[result.chosen] }}</p>
+  {% endif %}
+  <p>Correct answer: <strong>{{ "ABCD"[mcq.correct_index] }}. {{ mcq.options[mcq.correct_index] }}</strong></p>
+  <p>{{ mcq.reason }}</p>
+</section>
+{% endfor %}
+<div class="actions">
+  <a class="button" href="{{ request.path }}">Try again</a>
+  <a href="{{ back_url }}">Back to the note</a>
+</div>
+{% else %}
+<h1>Quiz: {{ title }}</h1>
+<p class="check">AI-generated. Check against your textbook.</p>
+<p>Choose one answer for each question. Your score is shown but not saved.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for mcq in mcqs %}
+  {% set number = loop.index0 %}
+  <fieldset class="question">
+    <legend>{{ loop.index }}. {{ mcq.question }}</legend>
+    {% for option in mcq.options %}
+    <label class="option"><input type="radio" name="q{{ number }}" value="{{ loop.index0 }}"> <span class="bubble">{{ "ABCD"[loop.index0] }}</span> <span>{{ option }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="actions">
+    <button>Check my answers</button>
+    <a href="{{ back_url }}">Back to the note</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

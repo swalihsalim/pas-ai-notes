@@ -1,0 +1,84 @@
+{# Used by home.html, note.html and print.html. When printing is true, answers are always visible. #}
+{% set content = note.content %}
+<article class="note">
+  <p class="hint">{{ note.subject }}. {{ note.style }}, {{ note.level }} level.{% if note.source_type == "pdf" %} Made from a PDF of {{ note.page_count }} page{{ "" if note.page_count == 1 else "s" }}.{% endif %}</p>
+  <p class="check">AI-generated. Check against your textbook.</p>
+
+  <section>
+    <h2>Summary</h2>
+    <p class="ai-text">{{ content.summary }}</p>
+  </section>
+
+  <section>
+    <h2>Key points</h2>
+    <ul>{% for point in content.key_points %}<li>{{ point }}</li>{% endfor %}</ul>
+  </section>
+
+  <section>
+    <h2>Explanation</h2>
+    {% for part in content.sections %}
+    <h3>{{ part.heading }}</h3>
+    {% if part.pages %}<p class="hint">Source: PDF page {{ part.pages | join(", ") }}</p>{% endif %}
+    <p class="ai-text">{{ part.explanation }}</p>
+    {% endfor %}
+  </section>
+
+  {% if content.definitions %}
+  <section>
+    <h2>Definitions</h2>
+    <dl>{% for item in content.definitions %}<dt>{{ item.term }}</dt><dd>{{ item.meaning }}</dd>{% endfor %}</dl>
+  </section>
+  {% endif %}
+
+  {% if content.formulas_or_code %}
+  <section>
+    <h2>Formulas and code</h2>
+    {% for item in content.formulas_or_code %}
+    <h3>{{ item.title }}</h3>
+    <pre tabindex="0">{{ item.content }}</pre>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section>
+    <h2>Likely exam questions</h2>
+    {% for item in content.exam_questions %}
+    <h3>{{ item.question }}</h3>
+    {% if printing %}
+    <p class="ai-text">{{ item.answer }}</p>
+    {% else %}
+    <details><summary>Show answer</summary><p class="ai-text">{{ item.answer }}</p></details>
+    {% endif %}
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2>Multiple-choice questions</h2>
+    {% if not printing %}<p><a class="button" href="{{ quiz_url }}">Take the quiz</a></p>{% endif %}
+    {% for item in content.mcqs %}
+    <h3>{{ loop.index }}. {{ item.question }}</h3>
+    <ol type="A">{% for option in item.options %}<li>{{ option }}</li>{% endfor %}</ol>
+    {% if not printing %}
+    <details>
+      <summary>Show answer</summary>
+      <p><strong>{{ "ABCD"[item.correct_index] }}. {{ item.options[item.correct_index] }}</strong></p>
+      <p>{{ item.reason }}</p>
+    </details>
+    {% endif %}
+    {% endfor %}
+  </section>
+
+  {% if printing %}
+  <section>
+    <h2>Answers to the multiple-choice questions</h2>
+    <ol>{% for item in content.mcqs %}<li><strong>{{ "ABCD"[item.correct_index] }}.</strong> {{ item.reason }}</li>{% endfor %}</ol>
+  </section>
+  {% endif %}
+
+  {% if content.missing_or_unclear %}
+  <section>
+    <h2>Missing or unclear in the material</h2>
+    <ul>{% for point in content.missing_or_unclear %}<li>{{ point }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</article>
