@@ -39,6 +39,7 @@ class Usage:
     """What one generation cost. Totals include the retry, if there was one."""
     service: str
     model: str
+    calls: int = 0  # 2 means the first reply was rejected
     seconds: float = 0.0
     input_tokens: int = 0
     output_tokens: int = 0
@@ -123,6 +124,7 @@ def call_model(messages, usage):
         thinking = config.AI_THINKING == "on"
         options["extra_body"] = {"chat_template_kwargs": {"enable_thinking": thinking}}
 
+    usage.calls += 1
     response = make_client().chat.completions.create(
         model=config.AI_MODEL,
         messages=messages,

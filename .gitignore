@@ -3,3 +3,5 @@
 __pycache__/
 .venv/
 .pytest_cache/
+# My report files: study texts, results, viva notes
+report/
