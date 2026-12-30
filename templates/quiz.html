@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set score = results | selectattr("correct") | list | length if results else 0 %}
 {% block title %}{% if results %}You scored {{ score }} out of {{ mcqs | length }}{% else %}Quiz{% endif %}: {{ title }}{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='quiz.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% if results %}
 <h1>Quiz results: {{ title }}</h1>
@@ -39,6 +40,7 @@
     {% for option in mcq.options %}
     <label class="option"><input type="radio" name="q{{ number }}" value="{{ loop.index0 }}"> <span class="bubble">{{ "ABCD"[loop.index0] }}</span> <span>{{ option }}</span></label>
     {% endfor %}
+    <button type="button" class="quiet clear-choice" aria-label="Clear choice for question {{ loop.index }}" hidden>Clear choice</button>
   </fieldset>
   {% endfor %}
   <div class="actions">

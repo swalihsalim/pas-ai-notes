@@ -45,3 +45,9 @@ def test_quiz_is_private(client, saved):  # noqa: F811
     assert client.post("/notes/3/quiz", data=ALL_RIGHT).status_code == 404
     client.post("/logout")
     assert client.get("/notes/1/quiz").location == "/login"
+
+
+def test_each_question_has_a_clear_button_that_does_not_submit(client, saved):  # noqa: F811
+    page = client.get("/notes/1/quiz").text
+    assert page.count('type="button" class="quiet clear-choice"') == 5
+    assert "quiz.js" in page and client.get("/quiz.js").status_code == 200
