@@ -53,6 +53,20 @@ def test_bad_reply_is_retried_once_then_works(fake_ai, bad):
     assert usage.output_tokens == 40
 
 
+def test_code_keeps_its_lines_and_indentation(fake_ai):
+    code = {"title": "Double", "content": ["def double(x):", "    return x * 2"]}
+    fake_ai(changed(formulas_or_code=[code]))
+    note, _ = make()
+    assert note.model_dump()["formulas_or_code"][0]["content"] == "def double(x):\n    return x * 2"
+
+
+def test_blank_code_is_rejected(fake_ai):
+    blank = changed(formulas_or_code=[{"title": "Empty", "content": [" ", ""]}])
+    fake_ai(blank, blank)
+    with pytest.raises(ai.AIError):
+        make()
+
+
 def test_two_bad_replies_fail_without_a_third_call(fake_ai):
     sent = fake_ai("bad", "bad", json.dumps(GOOD))
     with pytest.raises(ai.AIError) as caught:

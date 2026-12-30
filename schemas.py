@@ -1,7 +1,7 @@
 """The shape every note must have. Pydantic checks the AI's reply against it."""
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_serializer, field_validator, model_validator
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -22,8 +22,26 @@ class Definition(Part):
 
 
 class FormulaOrCode(Part):
+    """The AI sends a list of lines, because it tends to lose line breaks inside text.
+    The saved note holds the lines joined into one text."""
     title: Text
-    content: Text
+    content: list[str] = Field(min_length=1, max_length=60)
+
+    @field_validator("content", mode="before")
+    @classmethod
+    def split_text(cls, value):
+        return value.split("\n") if isinstance(value, str) else value
+
+    @field_validator("content")
+    @classmethod
+    def must_not_be_blank(cls, lines):
+        if not "".join(lines).strip():
+            raise ValueError("content must not be blank")
+        return lines
+
+    @field_serializer("content")
+    def join_lines(self, lines):
+        return "\n".join(lines)
 
 
 class ExamQuestion(Part):
