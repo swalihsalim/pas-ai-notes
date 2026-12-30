@@ -4,6 +4,8 @@ A web app that turns study text or a PDF into exam-ready notes: a summary, key p
 
 It is a student portfolio project built with Python, Flask and a free AI service.
 
+**Live site:** https://pas-ai-notes.vercel.app (the sample note and quiz need no login)
+
 ![The homepage](docs/home.png)
 
 | A note | Quiz results |

@@ -22,6 +22,8 @@ git push
 2. Choose the **Singapore** region. It matches `sin1` in `vercel.json`, so the app and database are close together.
 3. Click **Connect** and copy the connection string. It starts with `postgresql://`.
 
+If Neon says to use the Vercel integration, create the database in Vercel instead: **Storage → Create Database → Neon**, Singapore region, **Free** plan. Don't connect it to a project. Then copy the value of `DATABASE_URL` from the database's page.
+
 ## 3. Create the online accounts
 
 Your PC's accounts are not copied, so make new ones. This command asks for the Neon address without saving it in your command history:
